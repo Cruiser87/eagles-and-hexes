@@ -50,7 +50,7 @@ button:disabled{opacity:.42;cursor:default}
       <label for="vari" id="varl">Variant</label><select id="vari"></select>
       <span></span><label class="chk"><input type="checkbox" id="fog">Fog of war: distant enemy counters stay face down</label></div>
       <p id="aims"></p><br>
-      <div class="acts"><button class="go" id="begin">Begin the battle</button><button id="resume">Resume last game</button><button id="loadb">Saved games</button><button id="rules0">Rules</button></div>
+      <div class="acts"><button class="go" id="begin">Begin the battle</button><button id="resume">Resume last game</button><button id="loadb">Saved games</button><button id="loadf">Load save file</button><button id="rules0">Rules</button></div>
     </div></div></section>
 </main>
 
@@ -82,11 +82,11 @@ dialog{border:0;border-radius:4px;padding:0;width:min(760px,94vw);max-height:88v
 dialog header{position:sticky;top:0;background:var(--blue);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;z-index:1}dialog header button{background:var(--deep);border-color:transparent;color:#fff}
 .body{padding:16px 20px 24px}.body h3{margin:20px 0 6px;font-size:19px;color:var(--red)}.body h3:first-child{margin-top:0}.body p,.body li{line-height:1.5;margin:6px 0;max-width:68ch}.body ul{padding-left:20px;margin:4px 0}
 .body table:not(.crt){border-collapse:collapse;width:100%;font-size:15px}.body table:not(.crt) td,.body table:not(.crt) th{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;vertical-align:top}
-.slot{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.slot>span{flex:1;font-size:15px;line-height:1.35}
+.ok{color:#1d6b34;font-weight:600}.ok:empty{display:none}.slot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.slot>span{flex:1 1 220px;font-size:15px;line-height:1.35}
 @media(max-width:860px){#game{grid-template:auto minmax(0,1fr) minmax(0,44dvh)/minmax(0,1fr);grid-template-areas:"bar" "map" "side"}#sidep{border-left:0;border-top:2px solid var(--ink)}#vp{margin-left:0}#tip{font-size:13px;max-width:55%}}
 </style>
 <main id="game" hidden>
-  <header id="bar"><b id="gname"></b><span id="when"></span><span id="vp"></span><button id="bforce">Forces</button><button id="brules">Rules</button><button id="bsave">Save</button><button id="bmenu">Menu</button></header>
+  <header id="bar"><b id="gname"></b><span id="when"></span><span id="vp"></span><button id="bforce">Forces</button><button id="brules">Rules</button><button id="bsave">Save game</button><button id="bmenu">Menu</button></header>
   <div id="mapw"><canvas id="map" tabindex="0" aria-label="Battle map. Arrow keys pan, plus and minus zoom, N selects the next unit."></canvas>
     <div id="flash" hidden role="status"></div><div id="tip" hidden></div><div id="zoom"><button id="zo" aria-label="Zoom out">−</button><button id="zf">Fit</button><button id="zi" aria-label="Zoom in">+</button></div></div>
   <aside id="sidep"><section id="orders" aria-live="polite"></section><section id="info"></section><section id="res" hidden></section>

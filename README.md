@@ -30,4 +30,4 @@ New to it? Start with Borodino, then Shevardino: five turns and 18 units.
 | `battles.js` | Maps, orders of battle, reinforcements and victory conditions |
 | `ui.js` | Drawing, input, saves and turn flow |
 
-Games are saved in the browser you play in. Some strengths are estimates or were adjusted for balance, and the maps are approximate.
+**Save game** keeps up to four games in the browser you play in. **Download save** and **Load save file** move a game between computers or copies of the site. Some strengths are estimates or were adjusted for balance, and the maps are approximate.
