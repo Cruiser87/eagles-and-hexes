@@ -94,7 +94,7 @@ function buildMap(b) {
     for (const e of used) if (m.edge[e] !== 'river') m.edge[e] = kind;
   });
   water(b.streams, 'stream'); water(b.rivers, 'river');
-  // roads run hex centre to hex centre
+  // roads run hex center to hex center
   (b.roads||[]).forEach(line => {
     const q = line.map(P); let prev = -1;
     for (let s = 1; s < q.length; s++) { const L = Math.hypot(q[s][0]-q[s-1][0], q[s][1]-q[s-1][1]), n = Math.ceil(L/hk*3); for (let k = 0; k <= n; k++) { const h = near(q[s-1][0]+(q[s][0]-q[s-1][0])*k/n, q[s-1][1]+(q[s][1]-q[s-1][1])*k/n); if (h === prev) continue; if (prev >= 0 && m.nb[prev].includes(h)) { const e = m.ek(prev, h); m.road[e] = 1; if (m.t[h]==='lake') m.t[h] = 'marsh'; if (m.t[prev]==='lake') m.t[prev]='marsh'; } prev = h; } }
@@ -237,14 +237,13 @@ function wrap(st, battle, scen) {
     if (!G.night()) for (const a of live(st.cur)) for (const d of G.foes(a)) st.pairs.push([a.id, d.id]);
   };
   const duePairs = () => (st.pairs||[]).filter(([a, d]) => { a = U[a]; d = U[d]; return !a.dead && !d.dead && a.h >= 0 && d.h >= 0 && !a.fought && !d.hit && m.link[a.h].includes(d.h); });
-  G.due = () => { const p = duePairs(); return {pairs:p, atk:[...new Set(p.map(x => x[0]))].map(i => U[i]), def:[...new Set(p.map(x => x[1]))].map(i => U[i])}; };
+  G.due = () => { const p = duePairs(); return {pairs:p, atk:[...new Set(p.map(x => x[0]))].map(i => U[i]), foe:[...new Set(p.map(x => x[1]))].map(i => U[i])}; };
   G.canJoin = (a, d) => !a.fought && !d.hit && a.s === st.cur && d.s !== st.cur && !G.night() && G.inRange(a, d) > 0;
   G.checkAttack = (atk, defs) => {     // '' if legal, otherwise the reason in plain words
     if (!atk.length) return 'Choose at least one attacking unit.'; if (!defs.length) return 'Choose an enemy unit to attack.';
     for (const a of atk) if (!defs.some(d => G.canJoin(a, d))) return a.n + ' cannot reach any of the defenders chosen.';
     for (const d of defs) if (!atk.some(a => G.canJoin(a, d))) return 'Nobody chosen can reach ' + d.n + '.';
     const rest = duePairs().filter(([a]) => !atk.includes(U[a])), restA = duePairs().filter(([, d]) => !defs.includes(U[d]));
-    for (const d of new Set(restA.map(p => p[1]))) if (!rest.some(p => p[1] === d)) return 'That would leave ' + U[d].n + ' with nobody free to attack it. Add it to this attack, or keep a unit back for it.';
     for (const a of new Set(rest.map(p => p[0]))) if (!restA.some(p => p[0] === a)) return U[a].n + ' is next to these defenders only, so it must join this attack.';
     return '';
   };
@@ -356,13 +355,12 @@ function wrap(st, battle, scen) {
     const cache = new Map();
     const build = () => {
       const g = new Map(), of = {}; for (let i = 0; i < all.length; i++) if (pick[i] >= 0) { const d = all[i][1][pick[i]].id; if (!g.has(d)) g.set(d, {a:[], d:[d]}); g.get(d).a.push(i); of[i] = g.get(d); }
-      for (const d of D) if (!g.has(d)) { let b2 = null, bs = -1; for (const i of cover.get(d)) { const x = of[i], v = x.a.reduce((q, k) => q+all[k][0].sp, 0) - x.d.length*4; if (v > bs || !b2) bs = v, b2 = x; } b2.d.push(d); g.set(d, b2); }
-      else if (!g.get(d).a.some(i => i < nA)) { /* only guns at range on an adjacent foe: someone next to it must join */ const x = g.get(d); let b2 = null; for (const i of cover.get(d)) if (of[i] !== x) { b2 = of[i]; break; } if (b2) { b2.d.push(...x.d); b2.a.push(...x.a); x.a.forEach(i => of[i] = b2); for (const q of x.d) g.set(q, b2); } }
       const bs = [...new Set(g.values())]; let t = 0; for (const b2 of bs) { const k = b2.a.slice().sort((p,q)=>p-q).join()+'|'+b2.d.slice().sort((p,q)=>p-q).join(); let v = cache.get(k); if (v === undefined) { v = value(b2.a.map(i => all[i][0]), b2.d.map(i => U[i])); cache.set(k, v); } b2.v = v; t += v; }
       return [t, bs];
     };
-    let [best, bb] = build(); let seed = 7; const R = n => (seed = (seed*1103515245+12345)&0x7fffffff) % n;
+    let [best, bb] = build(); let seed = 7; const R = n => (seed = (Math.imul(seed, 1103515245)+12345)&0x7fffffff, (seed>>>12) % n);
     for (let k = 0; k < iters; k++) { const i = R(all.length), n = all[i][1].length, o = pick[i], lo = i < nA ? 0 : -1; const p = lo + R(n-lo); if (p === o) continue; pick[i] = p; const [t, bs] = build(); if (t > best+1e-9) best = t, bb = bs; else pick[i] = o; }
+    if (phase) for (let again = 2; again--;) for (let i = 0; i < all.length; i++) for (let p = i < nA ? 0 : -1; p < all[i][1].length; p++) { const o = pick[i]; if (p === o) continue; pick[i] = p; const [t, bs] = build(); if (t > best+1e-9) best = t, bb = bs; else pick[i] = o; }
     return {score:best, battles:bb.map(b2 => ({atk:b2.a.map(i => all[i][0]), defs:b2.d.map(i => U[i]), v:b2.v}))};
   }
   G.planCombat = planCombat;
@@ -393,7 +391,7 @@ function wrap(st, battle, scen) {
         }
       }
     }
-    // everyone else manoeuvres: towards the goal, on good ground, out of enemy reach unless holding something
+    // everyone else maneuvers: towards the goal, on good ground, out of enemy reach unless holding something
     const threat = new Float32Array(m.N); for (const f of foe) for (let h = 0; h < m.N; h++) { const d = m.dist(f.h, h); if (d <= 5) threat[h] += est(f, s)*(d <= 2 ? 1 : d === 3 ? .7 : d === 4 ? .35 : .15); }
     const rest = me.filter(u => free(u) && !G.locked(u)).sort((a, b2) => { const k = u => { const o = ord.get(u.id); return o.goal ? field(m.at(o.goal), u)[u.h] : Math.min(...foe.map(f => m.dist(f.h, u.h)), 99); }; return k(a)-k(b2); });
     const guardCount = {}; for (const u of me) for (const o of m.objs) if (u.h === o.h) guardCount[o.h] = 1;
@@ -420,10 +418,10 @@ function wrap(st, battle, scen) {
     return ob || better || T < F*1.3 ? pool[0] : null;
   }
   G.aiAdvance = aiAdvance;
-  G.aiNextBattle = () => { if (G.night()) return null; W = (scen.stance[st.cur] === 'defend' ? 1.25 : .95)*(scen.bold ? scen.bold[st.cur] : 1); const p = planCombat(st.cur, 300, true), due = new Set(G.due().def.map(d => d.id));
-    let l = p.battles.filter(b2 => b2.v > .05 || b2.defs.some(d => due.has(d.id))); l.sort((a, b2) => b2.v-a.v);
+  G.aiNextBattle = () => { if (G.night()) return null; W = (scen.stance[st.cur] === 'defend' ? 1.25 : .95)*(scen.bold ? scen.bold[st.cur] : 1); const p = planCombat(st.cur, 300, true), due = new Set(G.due().atk.map(a => a.id));
+    let l = p.battles.filter(b2 => b2.v > .05 || b2.atk.some(a => due.has(a.id))); l.sort((a, b2) => b2.v-a.v);
     for (const b2 of l) if (!G.checkAttack(b2.atk, b2.defs)) return b2;
-    const d = G.due(); if (d.pairs.length) { const defs = d.def, atk = d.atk; return {atk, defs, v:-1}; } return null; };
+    const d = G.due(); if (d.pairs.length) { const defs = d.foe, atk = d.atk; return {atk, defs, v:-1}; } return null; };
   G.reindex(); return G;
 }
 root.Eng = {TYPES, TERRAIN, CRT, CRT_COLS, CRT_MIN, RESULT, buildMap, mapFor, newGame, wrap, parseForce};
