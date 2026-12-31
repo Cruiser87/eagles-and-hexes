@@ -51,6 +51,10 @@ function buildMap(b) {
   m.dist = (a, b2) => { const p = cubes[a], q = cubes[b2]; return Math.max(Math.abs(p[0]-q[0]), Math.abs(p[1]-q[1]), Math.abs(p[2]-q[2])); };
   m.corner = (i, k) => [m.cx(i) + S*Math.cos(Math.PI/3*k), m.cy(i) + S*Math.sin(Math.PI/3*k)];
   m.ek = (a, c) => a < c ? a+'_'+c : c+'_'+a;
+  // measured ground: heights in meters per hex; a step up of b.rise or more counts as uphill
+  if (b.elev && b.elev.length !== N) throw new Error(b.name + ': height grid has ' + b.elev.length + ' values for ' + N + ' hexes');
+  if (b.elev) { m.el = b.elev; m.rise = b.rise; m.nb.forEach((a, i) => { m.hill[i] = a.filter(j => j >= 0 && b.elev[i]-b.elev[j] >= b.rise).length >= 2 ? 1 : 0; }); }
+  m.up = (a, c) => m.el ? m.el[c]-m.el[a] >= m.rise : !!(m.hill[c] && !m.hill[a]);
   const inside = (poly, x, y) => { let on = false; for (let i = 0, j = poly.length-1; i < poly.length; j = i++) { const [xi,yi] = poly[i], [xj,yj] = poly[j]; if ((yi>y)!==(yj>y) && x < (xj-xi)*(y-yi)/(yj-yi)+xi) on = !on; } return on; };
   const area = (list, fn) => (list||[]).forEach(poly => { const q = poly.map(P); let any = false; for (let i = 0; i < N; i++) if (inside(q, m.cx(i), m.cy(i))) { fn(i); any = true; } if (!any) { const c = q.reduce((s,p)=>[s[0]+p[0]/q.length,s[1]+p[1]/q.length],[0,0]); fn(near(c[0],c[1])); } });
   area(b.hills, i => m.hill[i] = 1);
@@ -120,7 +124,7 @@ function parseForce(txt) { return txt.split(';').map(s => s.trim()).filter(Boole
 function newGame(battle, scen, opt) {
   opt = opt || {};
   const m = mapFor(battle, scen);
-  const st = {v:2, battle:battle.id, scen:scen.id, turn:1, cur:scen.first, phase:'move', units:[], ctrl:m.objs.map(o => (scen.ctrl && o.name in scen.ctrl) ? scen.ctrl[o.name] : o.start), lost:[0,0], total:[0,0], seed:opt.seed || (Math.random()*2**31|0), log:[], over:null, fog:!!opt.fog, variant:null, pairs:null, stats:[0,0]};
+  const st = {v:3, battle:battle.id, scen:scen.id, turn:1, cur:scen.first, phase:'move', units:[], ctrl:m.objs.map(o => (scen.ctrl && o.name in scen.ctrl) ? scen.ctrl[o.name] : o.start), lost:[0,0], total:[0,0], seed:opt.seed || (Math.random()*2**31|0), log:[], over:null, fog:!!opt.fog, variant:null, pairs:null, stats:[0,0]};
   const G = wrap(st, battle, scen);
   let force = scen.force.slice();
   st.extras = (scen.extras||[]).filter(x => (opt.extras||[]).includes(x.id)).map(x => x.id);   // optional forces the player has added
@@ -177,7 +181,7 @@ function wrap(st, battle, scen) {
     const t = m.t[b2]; if (t === 'lake' || !m.open(a, b2)) return 99;
     const e = m.ek(a, b2); if (m.road[e]) return .5;
     if (t === 'marsh' && (isCav(u) || isArt(u))) return 99;
-    let c = TERRAIN[t].cost; if (m.hill[b2] && !m.hill[a]) c++; if (m.edge[e] === 'stream') c++;
+    let c = TERRAIN[t].cost; if (m.up(a, b2)) c++; if (m.edge[e] === 'stream') c++;
     return c;
   };
   G.locked = u => !G.night() && zoc[1-u.s][u.h] > 0;
@@ -211,7 +215,7 @@ function wrap(st, battle, scen) {
     for (const d of defs) {
       let s = 0; const r = [], t = m.t[d.h], a = adjs.filter(x => m.link[x.h].includes(d.h));
       if (TERRAIN[t].shift) { s += TERRAIN[t].shift; r.push([-TERRAIN[t].shift, 'defender in '+TERRAIN[t].name.toLowerCase()]); }
-      if (m.hill[d.h] && a.every(x => !m.hill[x.h])) { s++; r.push([-1, 'attacking uphill']); }
+      if (a.length ? a.every(x => m.up(x.h, d.h)) : m.hill[d.h]) { s++; r.push([-1, 'attacking uphill']); }
       if (a.length) {
         const w = a.map(x => m.edge[m.ek(x.h, d.h)]);
         if (w.every(x => x === 'river')) { s += 2; r.push([-2, 'all across a bridge']); }

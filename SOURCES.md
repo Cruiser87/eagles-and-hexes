@@ -20,9 +20,22 @@ Arrival times are from general histories and are approximate. So are exact start
 
 ## Maps
 
-Checked against the GeoNames gazetteer or published coordinates: the main towns and villages at Austerlitz, Wagram and Waterloo, several at Leipzig and Marengo, and Shevardino, its redoubt, Semenovskaya and Borodino.
+**Heights.** Every hex has a measured height: EU-DEM 25 m for five fields and SRTM 30 m for Borodino, read through [Open Topo Data](https://www.opentopodata.org/), with Marengo from [Open-Meteo](https://open-meteo.com/) (Copernicus DEM). Marengo's three easternmost columns repeat the last measured one. These are modern surveys. At Leipzig the open-pit lakes, landfills and spoil heaps south and north of the city did not exist in 1813, so those areas are filled in from the ground around them. The Lion Mound at Waterloo is removed. Other small modern changes remain.
 
-Not checked against a period survey: smaller hamlets, and every stream, wood, marsh, road and contour. These are drawn by hand from general knowledge of the fields.
+**Towns, villages and rivers.** Positions and most river and stream courses come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL). Modern canals and flood channels are left out.
+
+**Woods, marshes, old river bends and some roads.** Traced from period plans on Wikimedia Commons, after fitting each plan to real coordinates by its villages:
+
+| Field | Plan | Average fit error |
+|---|---|---|
+| Waterloo | W. B. Craan, 1816 | 0.13 km |
+| Marengo | Vienna, 1823 | 0.15 km |
+| Borodino | D. Buturlin and J. M. Darmet, 1824 | 0.23 km |
+| Wagram | A. K. Johnston, 1850 | 0.25 km |
+| Leipzig | A. K. Johnston, 1850 | 0.33 km |
+| Austerlitz | Weimar, 1806 | Too small in scale to trace. Used to confirm the open ground and the ponds |
+
+**Still approximate.** Roads between villages are simplified. The Danube arms and the Lobau at Wagram are shown as one block of water. Orchards and vineyards at Marengo are not shown. Rivers follow hex sides, so small bends are lost.
 
 ## Not simulated from a source
 
