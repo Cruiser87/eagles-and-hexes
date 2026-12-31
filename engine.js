@@ -120,9 +120,12 @@ function parseForce(txt) { return txt.split(';').map(s => s.trim()).filter(Boole
 function newGame(battle, scen, opt) {
   opt = opt || {};
   const m = mapFor(battle, scen);
-  const st = {v:1, battle:battle.id, scen:scen.id, turn:1, cur:scen.first, phase:'move', units:[], ctrl:m.objs.map(o => (scen.ctrl && o.name in scen.ctrl) ? scen.ctrl[o.name] : o.start), lost:[0,0], total:[0,0], seed:opt.seed || (Math.random()*2**31|0), log:[], over:null, fog:!!opt.fog, variant:null, pairs:null, stats:[0,0]};
+  const st = {v:2, battle:battle.id, scen:scen.id, turn:1, cur:scen.first, phase:'move', units:[], ctrl:m.objs.map(o => (scen.ctrl && o.name in scen.ctrl) ? scen.ctrl[o.name] : o.start), lost:[0,0], total:[0,0], seed:opt.seed || (Math.random()*2**31|0), log:[], over:null, fog:!!opt.fog, variant:null, pairs:null, stats:[0,0]};
   const G = wrap(st, battle, scen);
   let force = scen.force.slice();
+  st.extras = (scen.extras||[]).filter(x => (opt.extras||[]).includes(x.id)).map(x => x.id);   // optional forces the player has added
+  for (const x of scen.extras||[]) if (st.extras.includes(x.id)) force = force.concat(x.force);
+  if (opt.noEdge) st.noEdge = 1;
   if (scen.variants) {
     let v = opt.variant; if (!v || v === 'random') v = scen.variants[G.rnd()*scen.variants.length|0].id;
     st.variant = v; st.variantHidden = !opt.variant || opt.variant === 'random';
@@ -218,6 +221,7 @@ function wrap(st, battle, scen) {
     }
     why.push(...wn); let sh = -worst; if (worst > 3) { sh = -3; why.push([worst-3, 'terrain never exceeds 3 columns']); }
     const arms = new Set(atk.map(G.arm)); if (arms.size === 3 && defs.every(d => !TERRAIN[m.t[d.h]].shift)) { sh++; why.push([1, 'combined arms']); }
+    const ed = scen.edge && !st.noEdge && atk.length ? scen.edge[atk[0].s] : 0; if (ed) { sh += ed; why.push([ed, scen.edgeWhy]); }   // leadership and training, kept apart from numbers
     if (atk.length && st.shaken && st.shaken[atk[0].s]) { sh--; why.push([-1, 'attacker’s army is shaken']); }
     return {sh, why};
   };

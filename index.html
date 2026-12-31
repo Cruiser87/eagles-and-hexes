@@ -37,7 +37,7 @@ button:disabled{opacity:.42;cursor:default}
 .f{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;align-items:center;margin:14px 0}
 .f label{font-weight:600;font-size:15px}.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400!important}.chk input{width:22px;height:22px;accent-color:var(--red)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts .go{flex:1 1 190px;font-size:18px;min-height:52px}
-#aims{font-size:15px;color:#333c55;margin-top:6px}
+.opt{font-size:14px;color:#4b5570}#extras .chk,#edgew{font-size:15px;line-height:1.3;padding:4px 0}.chk input{flex:none}#aims{font-size:15px;color:#333c55;margin-top:6px}
 @media(max-width:860px){#sheet>div{grid-template-columns:minmax(0,1fr);padding:16px}#top,#battles{padding-left:16px;padding-right:16px}#top{padding-top:16px}#pick{order:-1}}
 </style>
 <main id="start">
@@ -49,6 +49,7 @@ button:disabled{opacity:.42;cursor:default}
       <div class="f"><label for="side">You command</label><select id="side"></select>
       <label for="vari" id="varl">Variant</label><select id="vari"></select>
       <span></span><label class="chk"><input type="checkbox" id="fog">Fog of war: distant enemy counters stay face down</label></div>
+      <div id="exl"><b>Optional forces</b><p class="opt">Real formations that missed the battle. Leave them off for the historical armies.</p><div id="extras"></div></div><label class="chk" id="edgew"><input type="checkbox" id="edge" checked><span id="edget"></span></label>
       <p id="aims"></p><br>
       <div class="acts"><button class="go" id="begin">Begin the battle</button><button id="resume">Resume last game</button><button id="loadb">Saved games</button><button id="loadf">Load save file</button><button id="rules0">Rules</button></div>
     </div></div></section>
